@@ -1,0 +1,188 @@
+# DOKUMENTASI DETEKSI DAN PERBAIKAN ERROR
+## TUGAS PROYEK PENGEMBANGAN APLIKASI BERBASIS WEB #3
+
+---
+
+**Nama Mahasiswa** : Risna Nur Aida  
+**NPM** : 2514101044  
+**Mata Kuliah** : Pengembangan Aplikasi Berbasis Web  
+**Semester** : 3  
+
+---
+
+## 1. ERROR SYNTAX (VARIABLE DEFINITION)
+
+**File** : `Proses-pendaftaran-2.php`
+
+**Kode Awal:**
+```php
+sekolah = $_POST['sekolah_asal'];
+```
+
+**Pesan Error:**
+
+`Parse error: syntax error, unexpected token "="`
+
+**Jenis Error:** Syntax Error
+
+**Penyebab:**
+
+Variabel ditulis tanpa menggunakan tanda dollar (`$`) di depannya. Dalam bahasa pemrograman PHP, setiap variabel harus diawali dengan tanda dollar.
+
+**Perbaikan:**
+
+Menambahkan tanda dollar (`$`) dan menyesuaikan nama variabel dengan data yang dikirim dari formulir.
+
+**Kode Baru:**
+```php
+$sekolah_asal = $_POST['sekolah_asal'];
+```
+
+---
+
+## 2. ERROR MARKUP (HTML DOCTYPE)
+
+**File** : `Form-daftar.php`
+
+**Kode Awal:**
+```html
+<DOCTYPE >
+```
+
+**Pesan Error:**
+
+Deklarasi DOCTYPE tidak sesuai standar HTML5 sehingga browser dapat menampilkan halaman dalam Quirks Mode.
+
+**Jenis Error:** HTML Markup Error
+
+**Penyebab:**
+
+Penulisan deklarasi DOCTYPE tidak lengkap dan tidak sesuai dengan standar HTML5.
+
+**Perbaikan:**
+
+Mengganti deklarasi DOCTYPE dengan penulisan yang benar agar browser mengenali dokumen sebagai HTML5.
+
+**Kode Baru:**
+```html
+<!DOCTYPE html>
+```
+
+---
+
+## 3. ERROR RUNTIME (DATABASE CONNECTION)
+
+**File** : `koneksi.php`
+
+**Kode Awal:**
+```php
+$password = "12345";
+```
+
+**Pesan Error:**
+
+`Access denied for user 'root'@'localhost'`
+
+Pesan tersebut dapat muncul apabila password yang digunakan tidak sesuai dengan konfigurasi MySQL.
+
+**Jenis Error:** Runtime Error
+
+**Penyebab:**
+
+Password koneksi database tidak sesuai dengan password MySQL yang digunakan pada XAMPP.
+
+**Perbaikan:**
+
+Menyesuaikan password dengan konfigurasi MySQL. Pada konfigurasi XAMPP yang menggunakan password root kosong, nilai password diisi dengan string kosong.
+
+**Kode Baru:**
+```php
+$password = "";
+```
+
+---
+
+## 4. SECURITY VULNERABILITY (SQL INJECTION)
+
+**File** : `Proses-pendaftaran-2.php`
+
+**Kode Awal:**
+```php
+$sql = "INSERT INTO calon_siswa
+(nama, alamat, jenis_kelamin, agama, sekolah_asal)
+VALUES ('$nama', '$alamat', '$jenis_kelamin',
+'$agama', '$sekolah_asal')";
+
+$query = mysqli_query($db, $sql);
+```
+
+**Jenis Error:** Security Flaw / Poor Practice
+
+**Penyebab:**
+
+Memasukkan data pengguna secara langsung ke dalam perintah SQL. Cara tersebut dapat membuat aplikasi rentan terhadap SQL Injection karena data pengguna digabungkan langsung dengan query SQL.
+
+**Perbaikan:**
+
+Menggunakan Prepared Statements agar data pengguna dipisahkan dari perintah SQL. Dengan demikian, data yang dimasukkan diproses sebagai nilai, bukan sebagai bagian dari perintah SQL.
+
+**Kode Baru:**
+```php
+$query = "INSERT INTO calon_siswa
+(nama, alamat, jenis_kelamin, agama, sekolah_asal)
+VALUES (?, ?, ?, ?, ?)";
+
+$stmt = mysqli_prepare($db, $query);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "sssss",
+    $nama,
+    $alamat,
+    $jenis_kelamin,
+    $agama,
+    $sekolah_asal
+);
+
+mysqli_stmt_execute($stmt);
+```
+
+Fungsi yang digunakan:
+- `mysqli_prepare()` untuk menyiapkan perintah SQL.
+- `mysqli_stmt_bind_param()` untuk menghubungkan data dengan parameter query.
+- `mysqli_stmt_execute()` untuk menjalankan perintah SQL.
+
+---
+
+## 5. HASIL PENGUJIAN PROGRAM
+
+Setelah dilakukan perbaikan kode, program dijalankan menggunakan XAMPP dengan mengaktifkan Apache dan MySQL.
+
+Pengujian dilakukan dengan membuka halaman formulir pendaftaran melalui browser, kemudian mengisi data dan menekan tombol Daftar.
+
+**Hasil Pengujian:**
+
+1. Halaman formulir pendaftaran berhasil dibuka.
+2. Data formulir berhasil dikirim ke file `Proses-pendaftaran-2.php`.
+3. Koneksi PHP dengan database `pendaftaran_siswa` berhasil.
+4. Data pendaftaran berhasil disimpan ke tabel `calon_siswa`.
+5. Data yang dimasukkan berhasil ditampilkan pada halaman Browse di phpMyAdmin.
+
+**Pesan yang Ditampilkan:**
+```text
+Pendaftaran berhasil disimpan!
+```
+
+---
+
+## KESIMPULAN
+
+Berdasarkan hasil pemeriksaan dan pengujian, beberapa kesalahan pada program telah diperbaiki, mulai dari kesalahan penulisan variabel PHP, deklarasi DOCTYPE HTML, hingga penyesuaian konfigurasi koneksi database.
+
+Selain itu, penggunaan Prepared Statements diterapkan untuk meningkatkan keamanan aplikasi dari risiko SQL Injection.
+
+Setelah dilakukan perbaikan, aplikasi formulir pendaftaran siswa berhasil dijalankan dan data dapat disimpan ke dalam database MySQL melalui XAMPP.
+
+---
+
+**Dokumentasi Tugas Proyek Pengembangan Aplikasi Berbasis Web #3**
